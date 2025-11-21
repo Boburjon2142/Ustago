@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body { background: var(--light); color: var(--dark); }
+  .dashboard { padding: 30px 0 20px; }
+  .dashboard-header { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .dashboard-title { font-size: 28px; color: var(--primary); margin: 0; }
+  .dashboard-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; padding: 10px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; }
+  .btn-outline:hover { background: var(--primary); color: var(--white); }
+  .btn-secondary { background: var(--secondary); color: var(--dark); border: none; padding: 10px 14px; border-radius: 6px; font-weight: 700; text-decoration: none; }
+  .btn-secondary:hover { background: #e6a700; }
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  .card { background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 18px; }
+  .card h3 { margin-bottom: 10px; color: var(--primary); font-size: 18px; }
+  .order-card { border: 1px solid #eee; border-radius: 8px; padding: 14px; margin-bottom: 12px; background: var(--white); transition: box-shadow 0.2s; }
+  .order-card:hover { box-shadow: var(--shadow); }
+  .order-header { display: flex; justify-content: space-between; gap: 10px; }
+  .order-title { margin: 0; font-size: 17px; color: var(--primary); }
+  .order-location { color: var(--gray); font-size: 14px; }
+  .order-note { margin-top: 8px; }
+  .order-actions { margin-top: 10px; display: flex; gap: 8px; }
+  .order-btn { border: 1px solid var(--primary); color: var(--primary); padding: 8px 10px; border-radius: 6px; text-decoration: none; font-weight: 700; }
+  .order-btn:hover { background: var(--primary); color: var(--white); }
+  .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
+  .portfolio-item { position: relative; border-radius: 8px; overflow: hidden; box-shadow: var(--shadow); }
+  .portfolio-item img { width: 100%; height: 120px; object-fit: cover; }
+  .portfolio-item form { position: absolute; bottom: 6px; right: 6px; }
+  .btn-delete { background: rgba(255,255,255,0.9); border: none; color: #c0392b; padding: 6px 8px; border-radius: 4px; font-weight: 700; }
+  .info-card p { color: var(--gray); margin-bottom: 6px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .stat-box { background: #eef3fb; color: var(--primary); padding: 12px; border-radius: 8px; font-weight: 700; text-align: center; }
+  .empty-state { text-align: center; color: var(--gray); padding: 30px 10px; }
+  .empty-state i { font-size: 32px; color: #ddd; margin-bottom: 8px; display: block; }
+  @media (max-width: 992px) { .grid { grid-template-columns: 1fr; } }
+</style>
+
+<section class="dashboard">
+  <div class="dashboard-header">
+    <h1 class="dashboard-title">Usta paneli</h1>
+    <div class="dashboard-actions">
+      <a href="{% url 'masters:edit_profile' %}" class="btn-outline">Profilni tahrirlash</a>
+      <a href="{% url 'masters:upload_portfolio' %}" class="btn-secondary">Portfolio yuklash</a>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">Buyurtmalar: {{ orders|length }}</div>
+    <div class="stat-box">Portfolio: {{ portfolio|length }}</div>
+    <div class="stat-box">Reyting: {{ profile.average_rating|default:"—" }}</div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <div class="d-flex justify-content-between align-items-center">
+        <h3>Kelgan buyurtmalar</h3>
+        <a href="{% url 'orders:create' %}" class="order-btn">Buyurtma berish</a>
+      </div>
+      {% if orders %}
+        {% for order in orders %}
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <p class="order-title">{{ order.service_type.name }}</p>
+                <div class="order-location"><i class="fas fa-map-marker-alt me-1"></i>{{ order.location }}</div>
+              </div>
+              <a href="{% url 'orders:detail' order.pk %}" class="order-btn">Ko'rish</a>
+            </div>
+            <div class="order-note">{{ order.note|truncatewords:16 }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-clipboard-list"></i>
+          <div>Hozircha buyurtmalar yo'q.</div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3>Portfoliolar</h3>
+      {% if portfolio %}
+        <div class="portfolio-grid">
+          {% for image in portfolio %}
+            <div class="portfolio-item">
+              <img src="{{ image.image.url }}" alt="portfolio">
+              <form method="post" action="{% url 'masters:delete_portfolio_image' image.id %}">
+                {% csrf_token %}
+                <button class="btn-delete">O'chirish</button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-image"></i>
+          <div>Hali rasm yuklanmagan.</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

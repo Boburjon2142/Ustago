@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h2>{{ master.user.username }}</h2>
+    <p class="text-muted">{{ master.location }}</p>
+    {% if master.phone %}
+      <p class="mb-2"><strong>Telefon:</strong> {{ master.phone }}</p>
+    {% endif %}
+    <p>{{ master.short_description|linebreaks }}</p>
+    <div class="mb-3">
+      {% for service in master.services.all %}
+        <span class="badge text-bg-secondary">{{ service.name }}</span>
+      {% empty %}
+        <span class="text-muted small">Xizmatlar ko'rsatilmagan</span>
+      {% endfor %}
+    </div>
+    <h5>Portfolio</h5>
+    <div class="row">
+      {% for image in master.portfolio_images.all %}
+        <div class="col-4 mb-3">
+          <img src="{{ image.image.url }}" alt="portfolio" class="img-fluid rounded">
+        </div>
+      {% empty %}
+        <p class="text-muted">Hozircha rasm yo'q.</p>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Reytinglar</h5>
+        {% if master.average_rating %}
+          <p class="mb-2"><strong>{{ master.average_rating }}</strong> / 5</p>
+        {% else %}
+          <p class="text-muted">Baholar yo'q.</p>
+        {% endif %}
+        <ul class="list-group list-group-flush">
+          {% for review in reviews %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <strong>{{ review.author.username }}</strong>
+                <span class="badge text-bg-primary">{{ review.rating }}/5</span>
+              </div>
+              <div>{{ review.comment }}</div>
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">Hali izoh yo'q.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

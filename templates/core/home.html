@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body {
+    background-color: var(--light);
+    color: var(--dark);
+  }
+  .home-wrapper {
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  }
+  .hero {
+    background: linear-gradient(rgba(44, 90, 160, 0.9), rgba(44, 90, 160, 0.8)), url("https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1400&q=80");
+    background-size: cover;
+    background-position: center;
+    color: var(--white);
+    padding: 90px 0;
+    text-align: center;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 50px;
+  }
+  .hero h1 {
+    font-size: 2.4rem;
+    margin-bottom: 15px;
+  }
+  .hero p {
+    font-size: 1.1rem;
+    max-width: 720px;
+    margin: 0 auto 20px;
+  }
+  .hero-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+  .btn-primary-custom {
+    background: var(--primary);
+    color: var(--white);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: all 0.2s ease;
+  }
+  .btn-primary-custom:hover {
+    background: var(--primary-light);
+    transform: translateY(-1px);
+  }
+  .btn-secondary-custom {
+    background: var(--secondary);
+    color: var(--dark);
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-weight: 700;
+    box-shadow: var(--shadow);
+    transition: all 0.2s ease;
+  }
+  .btn-secondary-custom:hover {
+    background: #e6a700;
+    transform: translateY(-1px);
+  }
+  section {
+    padding: 40px 0;
+  }
+  .section-title {
+    text-align: center;
+    margin-bottom: 35px;
+  }
+  .section-title h2 {
+    color: var(--primary);
+    margin-bottom: 10px;
+  }
+  .section-title p {
+    color: var(--gray);
+  }
+  .ustalar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+  }
+  .usta-card {
+    background: var(--white);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease;
+  }
+  .usta-card:hover {
+    transform: translateY(-4px);
+  }
+  .usta-img {
+    height: 180px;
+    background-color: #d9d9d9;
+    background-size: cover;
+    background-position: center;
+  }
+  .usta-info {
+    padding: 16px;
+  }
+  .usta-info h3 {
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  .usta-specialty {
+    color: var(--gray);
+    display: block;
+    margin-bottom: 10px;
+  }
+  .usta-rating {
+    color: var(--secondary);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .badge-service {
+    background: #eef3fb;
+    color: var(--primary);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    margin-right: 6px;
+  }
+  .buyurtmalar-list {
+    background: var(--white);
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+  .order-item + .order-item {
+    border-top: 1px solid #eee;
+    padding-top: 14px;
+    margin-top: 14px;
+  }
+  .empty-state {
+    text-align: center;
+    color: var(--gray);
+    padding: 35px 0;
+  }
+  @media (max-width: 768px) {
+    .hero-buttons { flex-direction: column; }
+    .hero { padding: 60px 18px; }
+  }
+</style>
+
+<div class="home-wrapper">
+  <section class="hero">
+    <h1>Hududingizdagi ishonchli ustalar</h1>
+    <p>Buyurtma yarating, ustalar ariza yuborsin va mos ustani tanlang.</p>
+    <div class="hero-buttons">
+      <a class="btn btn-primary-custom" href="{% url 'orders:create' %}">Buyurtma berish</a>
+      <a class="btn btn-secondary-custom" href="{% url 'masters:list' %}">Ustalarni ko'rish</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">
+      <h2>So'nggi ustalar</h2>
+      <p>Eng so'nggi qo'shilgan ustalar bilan tanishing</p>
+    </div>
+    <div class="ustalar-grid">
+      {% for master in masters %}
+        <div class="usta-card">
+          <div class="usta-img" {% if master.portfolio_images.first %}style="background-image: url('{{ master.portfolio_images.first.image.url }}')" {% endif %}></div>
+          <div class="usta-info">
+            <h3>{{ master.user.username }}</h3>
+            <span class="usta-specialty">{{ master.location|default:"Lokatsiya ko'rsatilmagan" }}</span>
+            {% if master.average_rating %}
+              <div class="usta-rating">★★★★★ ({{ master.average_rating }})</div>
+            {% endif %}
+            <p class="mb-2">{{ master.short_description|default:"Tavsif kiritilmagan" }}</p>
+            <div class="mb-2">
+              {% for service in master.services.all|slice:":3" %}
+                <span class="badge-service">{{ service.name }}</span>
+              {% empty %}
+                <span class="text-muted small">Xizmatlar ko'rsatilmagan</span>
+              {% endfor %}
+            </div>
+            <a href="{% url 'masters:detail' master.pk %}" class="btn btn-link ps-0">Profilni ko'rish</a>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty-state w-100">
+          <div>Hozircha ustalar yo'q.</div>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">
+      <h2>Yangi buyurtmalar</h2>
+      <p>Hozirgi vaqtda mavjud bo'lgan buyurtmalar</p>
+    </div>
+    <div class="buyurtmalar-list">
+      {% if orders %}
+        {% for order in orders %}
+          <div class="order-item">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <h5 class="mb-1">{{ order.service_type.name }}</h5>
+                <div class="text-muted small mb-2">{{ order.location }} · {{ order.client.username }}</div>
+              </div>
+              <a href="{% url 'orders:detail' order.pk %}" class="btn btn-sm btn-outline-primary">Ko'rish</a>
+            </div>
+            <div>{{ order.note|truncatewords:18 }}</div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div style="font-size: 36px;">📋</div>
+          <h5 class="mt-2 mb-1">Hozircha buyurtmalar yo'q</h5>
+          <p class="mb-0">Hozircha hech qanday yangi buyurtma mavjud emas</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <h3>{{ order.service_type.name }}</h3>
+    <p class="text-muted mb-1">Hudud: {{ order.location }}</p>
+    {% if order.budget %}<p class="mb-1">Byudjet: {{ order.budget }}</p>{% endif %}
+    <p>{{ order.note|linebreaks }}</p>
+    {% if order.selected_master %}
+      <div class="alert alert-success">Tanlangan usta: {{ order.selected_master.user.username }}</div>
+    {% endif %}
+    {% if user == order.client and order.selected_master %}
+      {% if review %}
+        <div class="alert alert-info">Baholash: {{ review.rating }}/5</div>
+      {% else %}
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'reviews:create' order.pk %}">Baholash</a>
+      {% endif %}
+    {% endif %}
+
+    {% if user.is_authenticated and user.is_master %}
+      {% if already_applied %}
+        <div class="alert alert-info">Ariza yuborgansiz</div>
+      {% else %}
+        <div class="card mb-3">
+          <div class="card-body">
+            <h5 class="card-title">Ariza yuborish</h5>
+            <form method="post" action="{% url 'orders:apply' order.pk %}">
+              {% csrf_token %}
+              {{ application_form.as_p }}
+              <button class="btn btn-primary">Yuborish</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Arizalar</h5>
+        <ul class="list-group list-group-flush">
+          {% for application in applications %}
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between">
+                <div>
+                  <strong>{{ application.master.user.username }}</strong>
+                  <div class="small text-muted">{{ application.master.location }}</div>
+                </div>
+                {% if user == order.client %}
+                  <form method="post" action="{% url 'orders:select_master' order.pk application.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-sm btn-success">Tanlash</button>
+                  </form>
+                {% endif %}
+              </div>
+              {% if application.message %}<div class="mt-2">{{ application.message }}</div>{% endif %}
+            </li>
+          {% empty %}
+            <li class="list-group-item text-muted">Hozircha ariza yo'q.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body { background: var(--light); color: var(--dark); }
+  .page-header {
+    background: linear-gradient(rgba(44, 90, 160, 0.9), rgba(44, 90, 160, 0.8)), url("https://images.unsplash.com/photo-1581094794321-8410e6a536e1?auto=format&fit=crop&w=1350&q=80");
+    background-size: cover; background-position: center; color: var(--white);
+    padding: 70px 0; text-align: center; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 30px;
+  }
+  .page-header h1 { font-size: 2.3rem; margin-bottom: 10px; }
+  .search-section { background: var(--white); padding: 18px; border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 32px; }
+  .search-container { display: flex; gap: 12px; flex-wrap: wrap; }
+  .search-box { flex: 1; min-width: 260px; position: relative; }
+  .search-box input { width: 100%; padding: 12px 14px 12px 40px; border: 1px solid #ddd; border-radius: 6px; }
+  .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--gray); }
+  .filter-select { padding: 12px 14px; border: 1px solid #ddd; border-radius: 6px; min-width: 180px; }
+  .ustalar-section { padding: 10px 0 50px; }
+  .section-title { text-align: center; margin-bottom: 30px; }
+  .section-title h2 { color: var(--primary); margin-bottom: 8px; }
+  .section-title p { color: var(--gray); }
+  .ustalar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+  .usta-card { background: var(--white); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); transition: transform 0.2s; }
+  .usta-card:hover { transform: translateY(-4px); }
+  .usta-img { height: 180px; background-color: #ddd; background-size: cover; background-position: center; }
+  .usta-info { padding: 18px; }
+  .usta-info h3 { margin-bottom: 6px; color: var(--primary); }
+  .usta-specialty { color: var(--secondary); font-weight: 700; margin-bottom: 8px; display: block; }
+  .usta-location, .usta-rating, .usta-experience { color: var(--gray); display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+  .usta-rating { color: var(--secondary); }
+  .badge-service { background: #eef3fb; color: var(--primary); border-radius: 999px; padding: 4px 10px; font-size: 12px; margin-right: 6px; }
+  .usta-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
+  .btn-sm { padding: 8px 12px; font-size: 14px; }
+  .empty-state { text-align: center; padding: 50px 20px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow); }
+  .empty-state i { font-size: 3rem; color: #ddd; margin-bottom: 14px; }
+  @media (max-width: 768px) { .usta-actions { flex-direction: column; } .usta-actions .btn { width: 100%; } }
+</style>
+
+<section class="page-header">
+  <h1>Ustalar</h1>
+  <p>Hududingizdagi eng yaxshi ustalar bilan tanishing</p>
+</section>
+
+<section class="search-section">
+  <div class="search-container">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" placeholder="Usta ismi, mutaxassisligi yoki joylashuvi bo'yicha qidirish..." />
+    </div>
+    <select class="filter-select">
+      <option value="">Barcha mutaxassisliklar</option>
+      {% with master_first=masters|first %}
+        {% if master_first %}
+          {% for service in master_first.services.all %}
+            <option>{{ service.name }}</option>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+    </select>
+    <select class="filter-select">
+      <option value="">Barcha joylashuvlar</option>
+      {% for master in masters %}
+        {% if master.location %}
+          <option>{{ master.location }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  </div>
+</section>
+
+<section class="ustalar-section">
+  <div class="section-title">
+    <h2>Barcha ustalar</h2>
+    <p>Hududingizdagi eng tajribali va ishonchli ustalar</p>
+  </div>
+
+  {% if masters %}
+    <div class="ustalar-grid">
+      {% for master in masters %}
+        <div class="usta-card">
+          <div class="usta-img" {% if master.portfolio_images.first %}style="background-image: url('{{ master.portfolio_images.first.image.url }}')" {% endif %}></div>
+          <div class="usta-info">
+            <h3>{{ master.user.username }}</h3>
+            {% if master.services.all %}
+              <span class="usta-specialty">
+                {% firstof master.services.first.name "Mutaxassislik ko'rsatilmagan" %}
+              </span>
+            {% endif %}
+            <div class="usta-location">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>{{ master.location|default:"Joylashuv ko'rsatilmagan" }}</span>
+            </div>
+            {% if master.average_rating %}
+            <div class="usta-rating">
+              <i class="fas fa-star"></i>
+              <span>{{ master.average_rating }} / 5</span>
+            </div>
+            {% endif %}
+            <div class="mb-2">
+              {% for service in master.services.all|slice:":3" %}
+                <span class="badge-service">{{ service.name }}</span>
+              {% empty %}
+                <span class="text-muted small">Xizmatlar ko'rsatilmagan</span>
+              {% endfor %}
+            </div>
+            <div class="usta-actions">
+              <a href="{% url 'masters:detail' master.pk %}" class="btn btn-outline-primary btn-sm w-100">Profil</a>
+              <a href="{% url 'orders:create' %}" class="btn btn-primary btn-sm w-100">Bog'lanish</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <i class="fas fa-tools"></i>
+      <h3>Hozircha ustalar yo'q</h3>
+      <p>Hozircha bizning platformada ro'yxatdan o'tgan ustalar mavjud emas. Biroz kuting yoki birinchi ustalardan biri bo'ling.</p>
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary">Ro'yxatdan o'tish</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

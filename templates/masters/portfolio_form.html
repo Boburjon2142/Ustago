@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body { background: var(--light); color: var(--dark); }
+  .page-header {
+    background: linear-gradient(rgba(44, 90, 160, 0.9), rgba(44, 90, 160, 0.8)), url("https://images.unsplash.com/photo-1611224923853-80b023f02d71?auto=format&fit=crop&w=1350&q=80");
+    background-size: cover; background-position: center; color: var(--white);
+    padding: 60px 0; text-align: center; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 30px;
+  }
+  .page-header h1 { font-size: 2.2rem; margin: 0; }
+  .main-content { display: flex; gap: 28px; padding-bottom: 40px; flex-wrap: wrap; }
+  .upload-container { flex: 1 1 520px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 32px; }
+  .upload-header h2 { color: var(--primary); margin-bottom: 6px; }
+  .upload-header p { color: var(--gray); margin-bottom: 16px; }
+  .upload-area { border: 2px dashed #ddd; border-radius: 10px; padding: 40px 16px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative; }
+  .upload-area:hover { border-color: var(--primary); background: rgba(44, 90, 160, 0.05); }
+  .upload-icon { font-size: 36px; color: var(--gray); margin-bottom: 10px; }
+  .upload-text h3 { margin: 0 0 6px 0; color: var(--dark); }
+  .upload-text p { margin: 0; color: var(--gray); font-size: 14px; }
+  .file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .selected-files { margin-top: 18px; }
+  .file-list { list-style: none; padding: 0; border: 1px solid #eee; border-radius: 8px; max-height: 220px; overflow-y: auto; }
+  .file-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+  .file-item:last-child { border-bottom: none; }
+  .file-info { display: flex; align-items: center; gap: 10px; }
+  .file-icon { color: var(--primary); }
+  .file-name { font-weight: 600; }
+  .file-size { color: var(--gray); font-size: 13px; }
+  .file-remove { background: none; border: none; color: #e74c3c; font-size: 16px; cursor: pointer; }
+  .empty-state { text-align: center; padding: 22px; color: var(--gray); }
+  .empty-state i { font-size: 24px; color: #ddd; display: block; margin-bottom: 6px; }
+  .upload-btn { width: 100%; padding: 14px; background: var(--primary); color: var(--white); border: none; border-radius: 6px; font-weight: 700; margin-top: 14px; }
+  .upload-btn:hover { background: var(--primary-light); }
+  .upload-btn:disabled { background: #ccc; cursor: not-allowed; }
+  .sidebar { flex: 0 0 320px; display: flex; flex-direction: column; gap: 16px; }
+  .info-card { background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 18px; }
+  .info-card h3 { color: var(--primary); margin-bottom: 10px; }
+  .info-card p { color: var(--gray); margin-bottom: 8px; }
+  .quick-links, .contact-info { list-style: none; padding-left: 0; margin: 0; }
+  .quick-links li { margin-bottom: 8px; }
+  .quick-links a { color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .quick-links a:hover { color: var(--primary-light); }
+  .contact-info li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; color: var(--dark); }
+  .contact-info i { color: var(--primary); width: 18px; }
+  @media (max-width: 992px) { .main-content { flex-direction: column; } .sidebar { flex: 1 1 100%; } }
+</style>
+
+<section class="page-header">
+  <h1>Portfolio Rasm Yuklash</h1>
+  <p>O'zingizning ishlaringizni namoyish eting</p>
+</section>
+
+<div class="main-content">
+  <div class="upload-container">
+    <div class="upload-header">
+      <h2>Portfolio rasm yuklash</h2>
+      <p>Bir yoki bir nechta rasmlar</p>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+        <div class="upload-text">
+          <h3>Rasmlarni yuklash</h3>
+          <p>Fayllarni bu yerga sudrab keling yoki <span style="color: var(--primary);">tanlash uchun bosing</span></p>
+          <p style="font-size: 13px; margin-top: 8px;">PNG, JPG, JPEG fayllar</p>
+        </div>
+        <input type="file" name="images" class="file-input" id="fileInput" multiple accept="image/*">
+      </div>
+
+      <div class="selected-files">
+        <div class="file-list" id="fileList">
+          <div class="empty-state">
+            <i class="fas fa-folder-open"></i>
+            <p>Fayllar hali tanlanmagan</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" class="upload-btn" id="uploadBtn" disabled><i class="fas fa-upload"></i> Yuklash</button>
+    </form>
+  </div>
+
+  <div class="sidebar">
+    <div class="info-card">
+      <h3>USTAGO</h3>
+      <p>Hududingizdagi ishonchli ustalarni toping.</p>
+      <p class="mb-0">Mos ustani tanlang, buyurtma yakunlang.</p>
+    </div>
+    <div class="info-card">
+      <h3>Havolalar</h3>
+      <ul class="quick-links">
+        <li><a href="{% url 'core:home' %}"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="{% url 'masters:list' %}"><i class="fas fa-tools"></i> Ustalar</a></li>
+        <li><a href="{% url 'orders:create' %}"><i class="fas fa-clipboard-list"></i> Buyurtma berish</a></li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Aloqa</h3>
+      <ul class="contact-info">
+        <li><i class="fas fa-phone"></i><span>+998 91 963 07 70</span></li>
+        <li><i class="fas fa-envelope"></i><span>boburjonabduganiyev83@gmail.com</span></li>
+        <li><i class="fas fa-map-marker-alt"></i><span>Qarshi, O'zbekiston</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const fileInput = document.getElementById("fileInput");
+  const uploadArea = document.getElementById("uploadArea");
+  const fileList = document.getElementById("fileList");
+  const uploadBtn = document.getElementById("uploadBtn");
+  let selectedFiles = [];
+
+  uploadArea.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    uploadArea.classList.add("dragover");
+  });
+
+  uploadArea.addEventListener("dragleave", function (e) {
+    e.preventDefault();
+    uploadArea.classList.remove("dragover");
+  });
+
+  uploadArea.addEventListener("drop", function (e) {
+    e.preventDefault();
+    uploadArea.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+  });
+
+  fileInput.addEventListener("change", function (e) {
+    handleFiles(e.target.files);
+  });
+
+  function handleFiles(files) {
+    if (files.length > 0) {
+      selectedFiles = Array.from(files);
+      updateFileList();
+      uploadBtn.disabled = false;
+    }
+  }
+
+  function updateFileList() {
+    fileList.innerHTML = "";
+    if (selectedFiles.length === 0) {
+      fileList.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-folder-open"></i>
+          <p>Fayllar hali tanlanmagan</p>
+        </div>`;
+      uploadBtn.disabled = true;
+      return;
+    }
+    selectedFiles.forEach((file, index) => {
+      const size = formatSize(file.size);
+      const item = document.createElement("div");
+      item.className = "file-item";
+      item.innerHTML = `
+        <div class="file-info">
+          <i class="fas fa-file-image file-icon"></i>
+          <div>
+            <div class="file-name">${file.name}</div>
+            <div class="file-size">${size}</div>
+          </div>
+        </div>
+        <button type="button" class="file-remove" data-index="${index}">
+          <i class="fas fa-times"></i>
+        </button>`;
+      fileList.appendChild(item);
+    });
+    document.querySelectorAll(".file-remove").forEach((btn) => {
+      btn.addEventListener("click", function () {
+        const idx = parseInt(this.getAttribute("data-index"));
+        selectedFiles.splice(idx, 1);
+        updateFileList();
+      });
+    });
+  }
+
+  function formatSize(bytes) {
+    if (bytes === 0) return "0 Bytes";
+    const k = 1024;
+    const sizes = ["Bytes", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
+  }
+</script>
+{% endblock %}

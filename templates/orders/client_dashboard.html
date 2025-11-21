@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body { background: var(--light); color: var(--dark); }
+  .dashboard { padding: 30px 0 20px; }
+  .dashboard-title { font-size: 28px; color: var(--primary); margin-bottom: 20px; }
+  .dashboard-content { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+  .orders-section { background: var(--white); border-radius: 8px; box-shadow: var(--shadow); padding: 24px; }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .section-title { font-size: 20px; color: var(--primary); margin: 0; }
+  .new-order-btn { background: var(--secondary); color: var(--dark); border: none; padding: 10px 16px; border-radius: 4px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .new-order-btn:hover { background: #e6a700; }
+  .empty-state { text-align: center; padding: 50px 10px; color: var(--gray); }
+  .empty-state i { font-size: 3rem; color: #ddd; margin-bottom: 12px; }
+  .order-card { border: 1px solid #eee; border-radius: 8px; padding: 16px; margin-bottom: 14px; transition: box-shadow 0.2s; background: var(--white); }
+  .order-card:hover { box-shadow: var(--shadow); }
+  .order-header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .order-title { font-size: 18px; color: var(--primary); margin: 0; }
+  .order-status { padding: 5px 10px; border-radius: 12px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .status-pending { background: #fff3cd; color: #856404; }
+  .status-selected { background: #d1ecf1; color: #0c5460; }
+  .status-completed { background: #d4edda; color: #155724; }
+  .order-details { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .detail-label { font-size: 13px; color: var(--gray); }
+  .detail-value { font-weight: 600; }
+  .order-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; padding: 8px 12px; border-radius: 4px; text-decoration: none; font-weight: 700; }
+  .btn-outline:hover { background: var(--primary); color: var(--white); }
+  .btn-primary { background: var(--primary); color: var(--white); border: none; padding: 8px 12px; border-radius: 4px; text-decoration: none; font-weight: 700; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .sidebar { display: flex; flex-direction: column; gap: 16px; }
+  .info-card { background: var(--white); border-radius: 8px; box-shadow: var(--shadow); padding: 18px; }
+  .info-card h3 { color: var(--primary); font-size: 18px; margin-bottom: 10px; }
+  .info-card p { color: var(--gray); margin-bottom: 10px; }
+  .quick-links, .contact-info { list-style: none; padding-left: 0; margin: 0; }
+  .quick-links li { margin-bottom: 10px; }
+  .quick-links a { color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .quick-links a:hover { color: var(--primary-light); }
+  .contact-info li { margin-bottom: 10px; display: flex; align-items: center; gap: 10px; color: var(--dark); }
+  .contact-info i { color: var(--primary); width: 18px; }
+  @media (max-width: 992px) { .dashboard-content { grid-template-columns: 1fr; } }
+</style>
+
+<section class="dashboard">
+  <h1 class="dashboard-title">Mijoz paneli</h1>
+  <div class="dashboard-content">
+    <div class="orders-section">
+      <div class="section-header">
+        <h2 class="section-title">Buyurtmalar</h2>
+        <a href="{% url 'orders:create' %}" class="new-order-btn"><i class="fas fa-plus"></i> Yangi buyurtma</a>
+      </div>
+
+      {% if orders %}
+        {% for order in orders %}
+          <div class="order-card">
+            <div class="order-header">
+              <h3 class="order-title">{{ order.service_type.name }}</h3>
+              {% if order.selected_master %}
+                <span class="order-status status-selected">Tanlangan</span>
+              {% else %}
+                <span class="order-status status-pending">Kutilmoqda</span>
+              {% endif %}
+            </div>
+            <div class="order-details">
+              <div>
+                <div class="detail-label">Hudud</div>
+                <div class="detail-value">{{ order.location }}</div>
+              </div>
+              <div>
+                <div class="detail-label">Usta</div>
+                <div class="detail-value">
+                  {% if order.selected_master %}{{ order.selected_master.user.username }}{% else %}Tanlanmagan{% endif %}
+                </div>
+              </div>
+              <div>
+                <div class="detail-label">Izoh</div>
+                <div class="detail-value">{{ order.note|truncatewords:12 }}</div>
+              </div>
+              <div>
+                <div class="detail-label">Byudjet</div>
+                <div class="detail-value">{{ order.budget|default:"—" }}</div>
+              </div>
+            </div>
+            <div class="order-actions">
+              <a class="btn-outline" href="{% url 'orders:detail' order.pk %}">Batafsil</a>
+              {% if not order.selected_master %}
+                <a class="btn-primary" href="{% url 'masters:list' %}">Usta topish</a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>Buyurtmalar yo'q</h3>
+          <p>Hozircha sizda buyurtma yo'q. Yangi buyurtma yaratish uchun tugmani bosing.</p>
+          <a href="{% url 'orders:create' %}" class="btn-primary">Yangi buyurtma</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="sidebar">
+      <div class="info-card">
+        <h3>USTAGO</h3>
+        <p>Hududingizdagi ishonchli ustalarni toping.</p>
+        <p class="mb-0">Mos ustani tanlang, buyurtma yakunlang.</p>
+      </div>
+      <div class="info-card">
+        <h3>Havolalar</h3>
+        <ul class="quick-links">
+          <li><a href="{% url 'core:home' %}"><i class="fas fa-home"></i> Home</a></li>
+          <li><a href="{% url 'masters:list' %}"><i class="fas fa-tools"></i> Ustalar</a></li>
+          <li><a href="{% url 'orders:create' %}"><i class="fas fa-clipboard-list"></i> Buyurtma berish</a></li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h3>Aloqa</h3>
+        <ul class="contact-info">
+          <li><i class="fas fa-phone"></i><span>+998 91 963 07 70</span></li>
+          <li><i class="fas fa-envelope"></i><span>boburjonabduganiyev83@gmail.com</span></li>
+          <li><i class="fas fa-map-marker-alt"></i><span>Qarshi, O'zbekiston</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

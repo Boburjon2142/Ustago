@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #2c5aa0;
+    --primary-light: #4a76c8;
+    --secondary: #f8b500;
+    --dark: #333;
+    --light: #f5f5f5;
+    --gray: #777;
+    --white: #fff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  body { background: var(--light); color: var(--dark); }
+  .page-header {
+    background: linear-gradient(rgba(44, 90, 160, 0.9), rgba(44, 90, 160, 0.8)), url("https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1350&q=80");
+    background-size: cover; background-position: center; color: var(--white);
+    padding: 60px 0; text-align: center; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 28px;
+  }
+  .page-header h1 { font-size: 2.2rem; margin: 0; }
+  .main-content { display: flex; gap: 28px; padding-bottom: 40px; flex-wrap: wrap; }
+  .profile-container { flex: 1 1 520px; background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 32px; }
+  .profile-header h2 { color: var(--primary); margin-bottom: 6px; }
+  .profile-header p { color: var(--gray); margin-bottom: 16px; }
+  .profile-photo-section { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #eee; }
+  .profile-photo { width: 90px; height: 90px; border-radius: 50%; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 3px solid var(--primary-light); }
+  .profile-photo i { font-size: 28px; color: var(--gray); }
+  .photo-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-outline { border: 1px solid var(--primary); color: var(--primary); background: transparent; padding: 8px 12px; border-radius: 6px; font-weight: 700; text-decoration: none; }
+  .btn-outline:hover { background: var(--primary); color: var(--white); }
+  .btn-primary { background: var(--primary); color: var(--white); border: none; padding: 10px 14px; border-radius: 6px; font-weight: 700; }
+  .btn-primary:hover { background: var(--primary-light); }
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--dark); }
+  .form-control, select, textarea, input[type="text"], input[type="tel"] { width: 100%; padding: 12px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 16px; }
+  .form-control:focus, select:focus, textarea:focus, input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 2px rgba(44, 90, 160, 0.15); }
+  textarea { min-height: 110px; resize: vertical; }
+  .helper { color: var(--gray); font-size: 13px; margin-top: 4px; }
+  .divider { height: 1px; background: #eee; margin: 18px 0; }
+  .submit-btn { width: 100%; padding: 14px; background: var(--primary); color: var(--white); border: none; border-radius: 6px; font-weight: 700; }
+  .submit-btn:hover { background: var(--primary-light); }
+  .sidebar { flex: 0 0 320px; display: flex; flex-direction: column; gap: 16px; }
+  .info-card { background: var(--white); border-radius: 10px; box-shadow: var(--shadow); padding: 18px; }
+  .info-card h3 { color: var(--primary); margin-bottom: 10px; }
+  .info-card p { color: var(--gray); margin-bottom: 8px; }
+  .quick-links, .contact-info { list-style: none; padding-left: 0; margin: 0; }
+  .quick-links li { margin-bottom: 8px; }
+  .quick-links a { color: var(--primary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .quick-links a:hover { color: var(--primary-light); }
+  .contact-info li { margin-bottom: 8px; display: flex; align-items: center; gap: 10px; color: var(--dark); }
+  .contact-info i { color: var(--primary); width: 18px; }
+  .text-error { color: #e74c3c; font-size: 13px; margin-top: 4px; }
+  @media (max-width: 992px) { .main-content { flex-direction: column; } .sidebar { flex: 1 1 100%; } }
+  @media (max-width: 768px) { .profile-photo-section { flex-direction: column; align-items: flex-start; } .profile-container { padding: 24px; } }
+</style>
+
+<section class="page-header">
+  <h1>Profilni Tahrirlash</h1>
+  <p>Shaxsiy ma'lumotlaringizni yangilang</p>
+</section>
+
+<div class="main-content">
+  <div class="profile-container">
+    <div class="profile-header">
+      <h2>Profilni tahrirlash</h2>
+      <p>Ma'lumotlaringizni yangilang va saqlang</p>
+    </div>
+
+    <div class="profile-photo-section">
+      <div class="profile-photo">
+        <i class="fas fa-user"></i>
+      </div>
+      <div class="photo-actions">
+        <a href="{% url 'masters:upload_portfolio' %}" class="btn-primary btn-sm"><i class="fas fa-camera"></i> Portfolioga rasm yuklash</a>
+        <a href="{% url 'masters:dashboard' %}" class="btn-outline btn-sm"><i class="fas fa-images"></i> Portfolioni ko'rish</a>
+      </div>
+    </div>
+
+    <form method="post" class="profile-form" novalidate>
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label">Telefon raqami</label>
+        {{ form.phone }}
+        {% for error in form.phone.errors %}<div class="text-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Xizmat turlari</label>
+        {{ form.services }}
+        <div class="helper">Bir nechta xizmat turlarini tanlang</div>
+        {% for error in form.services.errors %}<div class="text-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Qisqa tavsif</label>
+        {{ form.short_description }}
+        {% for error in form.short_description.errors %}<div class="text-error">{{ error }}</div>{% endfor %}
+      </div>
+      <div class="form-group">
+        <label class="form-label">Joylashuv</label>
+        {{ form.location }}
+        {% for error in form.location.errors %}<div class="text-error">{{ error }}</div>{% endfor %}
+      </div>
+      {% if form.non_field_errors %}
+        {% for error in form.non_field_errors %}<div class="text-error">{{ error }}</div>{% endfor %}
+      {% endif %}
+      <div class="divider"></div>
+      <button type="submit" class="submit-btn"><i class="fas fa-save"></i> Saqlash</button>
+    </form>
+  </div>
+
+  <div class="sidebar">
+    <div class="info-card">
+      <h3>USTAGO</h3>
+      <p>Hududingizdagi ishonchli ustalarni toping.</p>
+      <p class="mb-0">Mos ustani tanlang, buyurtma yakunlang.</p>
+    </div>
+    <div class="info-card">
+      <h3>Havolalar</h3>
+      <ul class="quick-links">
+        <li><a href="{% url 'core:home' %}"><i class="fas fa-home"></i> Home</a></li>
+        <li><a href="{% url 'masters:list' %}"><i class="fas fa-tools"></i> Ustalar</a></li>
+        <li><a href="{% url 'orders:create' %}"><i class="fas fa-clipboard-list"></i> Buyurtma berish</a></li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <h3>Aloqa</h3>
+      <ul class="contact-info">
+        <li><i class="fas fa-phone"></i><span>+998 91 963 07 70</span></li>
+        <li><i class="fas fa-envelope"></i><span>boburjonabduganiyev83@gmail.com</span></li>
+        <li><i class="fas fa-map-marker-alt"></i><span>Qarshi, O'zbekiston</span></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
